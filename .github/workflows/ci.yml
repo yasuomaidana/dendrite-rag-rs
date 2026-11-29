@@ -16,32 +16,60 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Scope (documentation-only changes skip the heavy steps)
+        id: scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: sh scripts/ci-scope.sh
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+        if: steps.scope.outputs.code == 'true'
       - uses: Swatinem/rust-cache@v2
+        if: steps.scope.outputs.code == 'true'
       - run: cargo fmt --check
+        if: steps.scope.outputs.code == 'true'
       - name: No file over its production-line limit
         run: cargo run -q -p loom-gate -- loc --format github
+        if: steps.scope.outputs.code == 'true'
       - name: Tests use the rstest crate
         run: cargo run -q -p loom-gate -- rstest --format github
+        if: steps.scope.outputs.code == 'true'
       - name: No repeated code
         run: cargo run -q -p loom-gate -- clones --format github
+        if: steps.scope.outputs.code == 'true'
       - run: cargo clippy --workspace --all-targets -- -D warnings
+        if: steps.scope.outputs.code == 'true'
       - run: cargo test --workspace
+        if: steps.scope.outputs.code == 'true'
   memory:
     # The benchmarks build, and the peak-heap regression gate holds (dhat, release).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Scope (documentation-only changes skip the heavy steps)
+        id: scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: sh scripts/ci-scope.sh
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+        if: steps.scope.outputs.code == 'true'
       - uses: Swatinem/rust-cache@v2
         with:
           key: memory
+        if: steps.scope.outputs.code == 'true'
       - run: cargo clippy -p loom-rag --all-targets --features testutil,dhat -- -D warnings
+        if: steps.scope.outputs.code == 'true'
       - run: cargo test --release -p loom-rag --features dhat,testutil --test peak_heap -- --nocapture
+        if: steps.scope.outputs.code == 'true'
   embedders:
     # Each in-process embedder builds and passes its unit tests on its own; live model
     # tests stay behind --ignored.
@@ -51,23 +79,44 @@ jobs:
         feature: [model2vec, candle, hnsw, sqlite]
     steps:
       - uses: actions/checkout@v4
+
+      - name: Scope (documentation-only changes skip the heavy steps)
+        id: scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: sh scripts/ci-scope.sh
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+        if: steps.scope.outputs.code == 'true'
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.feature }}
+        if: steps.scope.outputs.code == 'true'
       - run: cargo clippy --workspace --all-targets --features loom-rag/${{ matrix.feature }},dendrite-rag/${{ matrix.feature }} -- -D warnings
+        if: steps.scope.outputs.code == 'true'
       - run: cargo test --workspace --features loom-rag/${{ matrix.feature }},dendrite-rag/${{ matrix.feature }}
+        if: steps.scope.outputs.code == 'true'
   licenses:
     # deny.toml: permissive licences, BUSL-1.1 only from public repositories (scripts/check-busl-public-repos.py
     # checks visibility, which cargo-deny cannot see), and the relicensed oxi* crates banned by name.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Scope (documentation-only changes skip the heavy steps)
+        id: scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: sh scripts/ci-scope.sh
+
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
           command: check licenses bans
+        if: steps.scope.outputs.code == 'true'
   postgres:
     # The shared tier against a real PostgreSQL 16 with pgvector.
     runs-on: ubuntu-latest
@@ -85,11 +134,23 @@ jobs:
       LOOM_TEST_PG_URL: postgresql://rag:rag@localhost:5432/ragtest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Scope (documentation-only changes skip the heavy steps)
+        id: scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: sh scripts/ci-scope.sh
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+        if: steps.scope.outputs.code == 'true'
       - uses: Swatinem/rust-cache@v2
         with:
           key: postgres
+        if: steps.scope.outputs.code == 'true'
       - run: cargo clippy --workspace --all-targets --features loom-rag/postgres,dendrite-rag/postgres -- -D warnings
+        if: steps.scope.outputs.code == 'true'
       - run: cargo test --workspace --features loom-rag/postgres,dendrite-rag/postgres
+        if: steps.scope.outputs.code == 'true'

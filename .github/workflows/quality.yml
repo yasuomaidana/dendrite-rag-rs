@@ -11,30 +11,58 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Scope (documentation-only changes skip the heavy steps)
+        id: scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: sh scripts/ci-scope.sh
+
       - uses: dtolnay/rust-toolchain@stable
+        if: steps.scope.outputs.code == 'true'
       - name: Cache loom-gate
         uses: actions/cache@v4
         with:
           path: ~/.cargo/bin/loom-gate
           key: loom-gate-${{ runner.os }}-b3dd79d0190b29fe9815b21b30ca22c402c6f2be
+        if: steps.scope.outputs.code == 'true'
       - name: Install loom-gate
         run: command -v loom-gate >/dev/null || cargo install --locked --git https://github.com/yasuomaidana/dendrite-rag-rs --rev b3dd79d0190b29fe9815b21b30ca22c402c6f2be loom-gate
+        if: steps.scope.outputs.code == 'true'
       - run: loom-gate loc --format github
+        if: steps.scope.outputs.code == 'true'
       - run: loom-gate clones --format github
+        if: steps.scope.outputs.code == 'true'
       - run: loom-gate complexity --format github
+        if: steps.scope.outputs.code == 'true'
       - run: loom-gate structure --format github
+        if: steps.scope.outputs.code == 'true'
       - run: loom-gate rstest --format github
+        if: steps.scope.outputs.code == 'true'
   coverage:
     name: Coverage floor (from directives)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Scope (documentation-only changes skip the heavy steps)
+        id: scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: sh scripts/ci-scope.sh
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: llvm-tools-preview
+        if: steps.scope.outputs.code == 'true'
       - uses: Swatinem/rust-cache@v2
+        if: steps.scope.outputs.code == 'true'
       - uses: taiki-e/install-action@cargo-llvm-cov
+        if: steps.scope.outputs.code == 'true'
       - name: Coverage floor from [coverage] min_percent
         run: |
           MIN=$(awk '/^\[coverage\]/{t=1;next} /^\[/{t=0} t && $1=="min_percent"{print int($3)}' .github/dendrite/directives.toml)
           cargo llvm-cov --workspace --fail-under-lines "$MIN"
+        if: steps.scope.outputs.code == 'true'
