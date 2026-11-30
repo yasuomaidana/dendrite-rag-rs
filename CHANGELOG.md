@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `test_rag.index` and `test_rag.bind` (protocol 1.17.0, contract `proto/test_rag.json`, with the vendored `proto/test_extract.json` of dendrite-core): test namespaces (`test_helpers`, `test_specs`, `e2e_fixtures`) under `<index dir>/test_rag`, and step-to-helper binding. A step is normalized (lowercase, no leading Gherkin keyword, no trailing punctuation) and hashed with BLAKE3; an exact or near-exact (Levenshtein >= 0.9) match with a helper's name, doc or step pattern wins, otherwise BM25 and the project embedder are fused with RRF (k=60), the project reranker scores the top 10, and the caller's threshold decides REUSE or CREATE_NEW. Without an embedder or reranker the answer is marked `degraded`. No new model runtime: the existing candle and gateway backends serve it (DRAG-134).
+
 ## [0.2.0] - 2026-11-23
 
 ### Changed

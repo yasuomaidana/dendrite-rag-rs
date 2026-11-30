@@ -34,6 +34,7 @@ impl Server {
             | "history.search" => self.symbol_method(method, params),
             m if m.starts_with("graph.") => self.graph_method(m, params),
             m if m.starts_with("quality.") => quality_method(m, params),
+            m if m.starts_with("test_rag.") => self.test_rag_method(m, params),
             _ => Err(unknown(method)),
         }
     }
@@ -89,6 +90,25 @@ impl Server {
             "graph.god_nodes" => self.rpc_god_nodes(params),
             "graph.path" => self.rpc_graph_path(params),
             "graph.explain" => self.rpc_explain(params),
+            _ => Err(unknown(method)),
+        }
+    }
+
+    /// The test namespaces (DRAG-134): they need no code index of the project, only its engine.
+    fn test_rag_method(&mut self, method: &str, params: Value) -> Reply {
+        match method {
+            "test_rag.index" => {
+                let p: TestIndexParams = rpc::params(params)?;
+                to_value(self.engine(&p.root)?.test_index(p.chunks).map_err(engine_error)?)
+            }
+            "test_rag.bind" => {
+                let p: TestBindParams = rpc::params(params)?;
+                to_value(
+                    self.engine(&p.root)?
+                        .test_bind(&p.request)
+                        .map_err(engine_error)?,
+                )
+            }
             _ => Err(unknown(method)),
         }
     }

@@ -168,7 +168,9 @@ The server reads newline-delimited JSON-RPC 2.0 from `stdin` and writes response
 
 ### Protocol version 1.14.0 and the Dendrite Go client
 
-The protocol version is a semver string. `health` returns `{name: "dendrite-rag", version, protocol: "1.16.0", features}`. `features` lists the cargo features the binary was built with (`postgres`, `sqlite`, `hnsw`, `model2vec`, `candle`, `candle-metal`, `candle-cuda`, `candle-accelerate`), so a client can tell, before opening a project, which `[embed]`, `[storage]` and `[rerank]` settings the binary can honour.
+`test_rag.index` and `test_rag.bind` (protocol 1.17.0, contract `proto/test_rag.json`) store the test chunks of dendrite-core `extract.tests` in three namespaces and bind test steps to helpers: exact or near-exact matches first, then BM25 and the project embedder fused with RRF, the project reranker over the top 10, and the caller's REUSE threshold.
+
+The protocol version is a semver string. `health` returns `{name: "dendrite-rag", version, protocol: "1.17.0", features}`. `features` lists the cargo features the binary was built with (`postgres`, `sqlite`, `hnsw`, `model2vec`, `candle`, `candle-metal`, `candle-cuda`, `candle-accelerate`), so a client can tell, before opening a project, which `[embed]`, `[storage]` and `[rerank]` settings the binary can honour.
 
 Dendrite's Go client (`pkg/sidecar.Client` in `dendrite-control`) spawns one sidecar process per call and runs the `health` handshake. It checks only the protocol **major** version: a server with a different major version is refused (and Dendrite falls back to its in-process Go implementation when the binary is missing, incompatible or unhealthy). Minor versions add optional params and result fields, and the client gates features on the minor version.
 

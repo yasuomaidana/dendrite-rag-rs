@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yasuomaidana/dendrite-core-rs/proto/test_extract.json",
+  "title": "extract.tests",
+  "description": "The test helpers, fixtures, page objects, step definitions and specs one source file declares, as chunks for the rag-rs test namespaces (test_rag.index). A pure function of the source and its path: the file is not read.",
+  "params": {
+    "type": "object",
+    "required": ["lang", "source", "path"],
+    "properties": {
+      "lang": {
+        "type": "string",
+        "description": "Language id: go, rust, typescript, tsx, javascript"
+      },
+      "source": {
+        "type": "string"
+      },
+      "path": {
+        "type": "string",
+        "description": "Repository-relative path, '/'-separated. It decides helper directories (tests/common, testkit, helpers) and the import path."
+      }
+    }
+  },
+  "result": {
+    "type": "object",
+    "required": ["chunks"],
+    "properties": {
+      "chunks": {
+        "type": "array",
+        "items": { "$ref": "#/$defs/test_chunk" }
+      }
+    }
+  },
+  "$defs": {
+    "test_chunk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "symbol",
+        "kind",
+        "signature",
+        "doc",
+        "import_path",
+        "file",
+        "line_start",
+        "line_end",
+        "lang",
+        "namespace"
+      ],
+      "properties": {
+        "symbol": {
+          "type": "string",
+          "description": "Function, class or fixture name; for a spec, its test name or title."
+        },
+        "kind": {
+          "enum": ["fixture", "step_def", "helper", "page_object", "spec", "table_builder"]
+        },
+        "signature": {
+          "type": "string",
+          "description": "The declaration up to its body, whitespace collapsed to single spaces."
+        },
+        "doc": {
+          "type": "string",
+          "description": "The doc comment right above the declaration, markers stripped; '' when there is none."
+        },
+        "import_path": {
+          "type": "string",
+          "description": "How a caller reaches the symbol: the Go package name, the Rust module path (common::login), or the TypeScript module path without extension."
+        },
+        "file": { "type": "string" },
+        "line_start": { "type": "integer", "minimum": 1 },
+        "line_end": { "type": "integer", "minimum": 1 },
+        "lang": { "type": "string" },
+        "namespace": {
+          "enum": ["test_helpers", "test_specs", "e2e_fixtures"],
+          "description": "spec -> test_specs; page_object and Playwright fixtures -> e2e_fixtures; the rest -> test_helpers."
+        }
+      }
+    }
+  }
+}
