@@ -52,6 +52,7 @@ pub mod lexical;
 pub mod quality;
 pub mod retrieve;
 pub mod store;
+pub mod test_rag;
 #[cfg(any(test, feature = "testutil"))]
 pub mod testutil;
 pub mod vector;

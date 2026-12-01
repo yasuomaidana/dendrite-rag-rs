@@ -222,4 +222,6 @@ mod quality;
 #[cfg(test)]
 mod settings_tests;
 #[cfg(test)]
+mod test_rag_tests;
+#[cfg(test)]
 mod tests;

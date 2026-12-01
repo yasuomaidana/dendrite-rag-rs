@@ -3,6 +3,7 @@
 use loom_rag::corpus::CorpusFilter;
 use loom_rag::graph::EdgeKind;
 use loom_rag::retrieve::{Detail, Mode};
+use loom_rag::test_rag::{BindRequest, TestChunk};
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -189,4 +190,19 @@ pub(super) fn default_budget() -> usize {
 
 pub(super) fn default_max_results() -> usize {
     200
+}
+
+/// `test_rag.index`: the chunks of `extract.tests` (dendrite-core) for the project at `root`.
+#[derive(Deserialize)]
+pub(super) struct TestIndexParams {
+    pub root: String,
+    pub chunks: Vec<TestChunk>,
+}
+
+/// `test_rag.bind`: steps to bind in the project at `root`.
+#[derive(Deserialize)]
+pub(super) struct TestBindParams {
+    pub root: String,
+    #[serde(flatten)]
+    pub request: BindRequest,
 }

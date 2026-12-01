@@ -96,3 +96,8 @@ required-features = ["hnsw"]
 name = "retrieval"
 harness = false
 required-features = ["testutil"]
+
+[[bench]]
+name = "test_bind"
+harness = false
+required-features = ["testutil"]

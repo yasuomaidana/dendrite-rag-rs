@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yasuomaidana/dendrite-rag-rs/proto/test_rag.json",
+  "title": "test_rag",
+  "description": "Test namespaces (test_helpers, test_specs, e2e_fixtures) and step-to-helper binding (DRAG-134). test_rag.index stores the chunks of dendrite-core extract.tests (proto/test_extract.json, vendored here); test_rag.bind binds test steps to helpers.",
+  "methods": {
+    "test_rag.index": {
+      "params": {
+        "type": "object",
+        "required": ["root", "chunks"],
+        "properties": {
+          "root": { "type": "string", "description": "Project directory" },
+          "chunks": {
+            "type": "array",
+            "description": "Replaces every namespace these chunks belong to; other namespaces stay.",
+            "items": { "$ref": "test_extract.json#/$defs/test_chunk" }
+          }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["namespaces", "embedder_used"],
+        "properties": {
+          "namespaces": {
+            "type": "object",
+            "description": "Chunks per namespace after the call.",
+            "additionalProperties": { "type": "integer", "minimum": 0 }
+          },
+          "embedder_used": { "type": "string", "description": "The embedder model, or none (BM25 only)." }
+        }
+      }
+    },
+    "test_rag.bind": {
+      "params": {
+        "type": "object",
+        "required": ["root", "steps"],
+        "properties": {
+          "root": { "type": "string" },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "text"],
+              "properties": {
+                "id": { "type": "string" },
+                "text": { "type": "string" },
+                "lang": { "type": "string" }
+              }
+            }
+          },
+          "top_k": { "type": "integer", "minimum": 1, "default": 25 },
+          "thresholds": {
+            "type": "object",
+            "required": ["reuse"],
+            "description": "The calibrated cutoff of the caller's fallback rung (DEN-957). Default 0.8.",
+            "properties": { "reuse": { "type": "number", "minimum": 0, "maximum": 1 } }
+          },
+          "namespaces": {
+            "type": "array",
+            "default": ["test_helpers", "e2e_fixtures"],
+            "items": { "enum": ["test_helpers", "test_specs", "e2e_fixtures"] }
+          }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": ["results", "embedder_used", "reranker_used", "degraded"],
+        "properties": {
+          "results": { "type": "array", "items": { "$ref": "#/$defs/step_binding" } },
+          "embedder_used": { "type": "string" },
+          "reranker_used": { "type": "string", "description": "cross-encoder, or none." },
+          "degraded": { "type": "boolean", "description": "True when recall ran without vectors or without a reranker." }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "step_binding": {
+      "type": "object",
+      "required": ["step_id", "normalized_hash", "candidates", "decision", "confidence", "matched_by"],
+      "properties": {
+        "step_id": { "type": "string" },
+        "normalized_hash": { "type": "string", "description": "BLAKE3 of the normalized step (lowercase, no leading Gherkin keyword, no trailing punctuation), 32 hex characters." },
+        "candidates": { "type": "array", "items": { "$ref": "#/$defs/candidate" } },
+        "decision": { "enum": ["REUSE", "CREATE_NEW"] },
+        "confidence": { "type": "number" },
+        "matched_by": { "enum": ["exact", "fuzzy", "reranked", "fused", "none"] }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "required": ["symbol", "kind", "signature", "import_path", "file", "line_start", "namespace", "score"],
+      "properties": {
+        "symbol": { "type": "string" },
+        "kind": { "type": "string" },
+        "signature": { "type": "string" },
+        "import_path": { "type": "string" },
+        "file": { "type": "string" },
+        "line_start": { "type": "integer", "minimum": 1 },
+        "namespace": { "enum": ["test_helpers", "test_specs", "e2e_fixtures"] },
+        "score": { "type": "number" }
+      }
+    }
+  }
+}
