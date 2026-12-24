@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
+### Added
+- **`test_rag.index` and `test_rag.bind`** (protocol 1.17.0, `[DRAG-134]`): JSON-RPC methods that store the test chunks a caller sends and bind test steps to helpers, answering REUSE or CREATE_NEW. The contract is `proto/test_rag.json`.
+
 ## [0.2.0] - 2026-11-23
 
 ### Added
