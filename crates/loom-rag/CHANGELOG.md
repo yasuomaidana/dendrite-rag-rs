@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
+### Added
+- `test_rag`: test namespaces (`test_helpers`, `test_specs`, `e2e_fixtures`) stored under `<index dir>/test_rag`, and step-to-helper binding: an exact or near-exact match first, then BM25 and the project embedder fused with RRF, the project reranker over the top 10, and the caller's REUSE threshold. Benchmark `test_bind` (DRAG-134).
+
 ## [0.2.0] - 2026-11-23
 
 ### Changed
